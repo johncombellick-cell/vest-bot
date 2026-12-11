@@ -3,8 +3,8 @@
 An automation bot for a hedged long/short pair strategy on **Vest** (vestmarkets.com), trading the
 Nasdaq 100 perpetual (NAS100-PERP, API symbol NDX-USD-PERP).
 
-Vest has no trading API, so the bot drives Vest's own web page in a dedicated Microsoft Edge window
-over the Chrome DevTools protocol (Playwright). It reads accounts, positions and prices from the
+Vest has no trading API, so the bot drives Vest's own web page in a dedicated browser window
+(Microsoft Edge on Windows; Google Chrome or Edge on macOS) over the Chrome DevTools protocol (Playwright). It reads accounts, positions and prices from the
 page and its network traffic, fills the order form and clicks Buy/Sell.
 
 > This is a copy for collaboration. It contains code, tests, example configs and the public
@@ -100,6 +100,53 @@ drawdown, so each pair usually produces one pass (or funded win) and one fail.
 
 ---
 
+## 2b. Setup (macOS)
+
+You do not need a new browser: the bot uses your installed **Google Chrome**, but in a separate
+instance with its own profile folder (`browser-profile/`), so your everyday Chrome, its tabs and
+sign-ins are untouched. Edge for Mac also works (`VESTBOT_BROWSER=edge`).
+
+1. **Python 3.11 or newer.** Check with `python3 --version`. If it is older, install it from
+   python.org or with Homebrew (`brew install python@3.12`).
+2. In Terminal, in this folder:
+
+       python3 -m venv .venv
+       source .venv/bin/activate
+       pip install -r requirements.txt
+
+   Playwright attaches to your installed Chrome, so `playwright install` is not needed.
+3. **Browser window for the bot:**
+
+       ./open_browser.sh                      # Chrome
+       VESTBOT_BROWSER=edge ./open_browser.sh # or Edge
+
+   A new Chrome window opens on Vest. Sign in to Vest there, keep the Positions panel expanded and
+   use only that one tab (same reasons as on Windows). Leave this window open while the bot runs;
+   use your normal Chrome for everything else. `browser-profile/` holds your Vest sign-in: never
+   share it.
+4. **Config:** `cp config.example.toml config.toml` and edit it (section 3).
+5. **Telegram alerts (optional):** create `~/.vestbot.env` (outside this folder) with
+
+       export TELEGRAM_BOT_TOKEN="<your bot token>"
+       export TELEGRAM_CHAT_ID="<your chat id>"
+
+   then `chmod 600 ~/.vestbot.env` and add `source ~/.vestbot.env` to `~/.zshrc`. The scripts below
+   read it too. Without it the bot alerts with macOS notifications (allow notifications for
+   "Script Editor" / Terminal if macOS asks).
+6. **Keep the Mac awake** during market hours. `run_forever.sh` runs under `caffeinate` for you;
+   for a manual run use `caffeinate -ims python -m vestbot run ...`. Keep it plugged in: closing a
+   laptop lid still sleeps it unless an external display is attached.
+
+macOS scripts (equivalents of the PowerShell ones):
+- `open_browser.sh`: opens the bot's browser on 127.0.0.1:9222 (does nothing if it is already up).
+  The bot also runs it itself if the browser disappears.
+- `run_forever.sh`: restarts the bot 30 s after it exits, starts the browser if it is down, keeps
+  the Mac awake.
+- `watchdog.sh` + `./install_watchdog_mac.sh`: a launchd job running the heartbeat watchdog every
+  5 minutes (`./install_watchdog_mac.sh --remove` to take it out).
+
+---
+
 ## 3. Configuration
 
 All settings and their defaults are in `vestbot/config.py`; `config.toml` overrides only what it
@@ -185,7 +232,7 @@ its open pairs from the ledger and leaves alone any position it did not open.
 
     python -m pytest -q
 
-209 tests, all offline: they use a simulated Vest and fake page objects, so no Edge window,
+211 tests, all offline: they use a simulated Vest and fake page objects, so no Edge window,
 Vest login or network is needed. All passed on this package on 2026-12-11 (Python 3.13, Linux).
 
 ---
@@ -203,8 +250,8 @@ Vest login or network is needed. All passed on this package on 2026-12-11 (Pytho
   (e.g. NQ-PERP renamed NAS100-PERP on 2026-12-05). If Vest changes its page, use
   `mapping/map_vest.py` to capture the new page and update `vestbot/edge.py`. Captures contain your
   account data: do not commit or share them.
-- Windows only for the live parts (Edge path, PowerShell scripts, desktop alerts). Tests and the
-  simulator run anywhere.
+- Live parts run on Windows (Edge, PowerShell scripts, toasts) and macOS (Chrome or Edge, shell
+  scripts, Notification Center). Tests and the simulator run anywhere.
 - Strategy figures (pass rates, costs, durations) come from a model and a few weeks of live data;
   they are not a promise of profit.
 
@@ -213,5 +260,5 @@ Vest login or network is needed. All passed on this package on 2026-12-11 (Pytho
 ## Files never to share
 
 `config.toml` and any live config, `vestbot.sqlite`, `vestbot-dryrun.sqlite`, `logs\`,
-`edge-profile\`, `mapping\` captures (`.html`, `.png`, `.json`, `.txt`), and your Telegram token
+`edge-profile\`, `browser-profile/`, `~/.vestbot.env`, `mapping\` captures (`.html`, `.png`, `.json`, `.txt`), and your Telegram token
 and chat id. `.gitignore` already lists them.

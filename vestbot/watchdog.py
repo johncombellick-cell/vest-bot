@@ -1,4 +1,4 @@
-"""`python -m vestbot watchdog`: run every 5 minutes by a Windows Scheduled Task (see README).
+"""`python -m vestbot watchdog`: run every 5 minutes by a Windows Scheduled Task or the macOS launchd job (see README).
 
 Reads logs/heartbeat.json, which the bot rewrites every tick. While the NQ market is open, a
 heartbeat older than `stale_minutes` means the bot is not running (or stuck): one Telegram alert,

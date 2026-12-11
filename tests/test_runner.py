@@ -8,6 +8,7 @@ import pytest
 
 from vestbot.edge import DryRunStop, NotMapped, corrected_amount, parse_order_value, slippage
 from vestbot.models import Account, Kind, Pair, Position, Side
+from vestbot import runner
 from vestbot.runner import Runner, parse_args
 from vestbot.schedule import ET, Calendar
 from vestbot.venue import Fill, Snapshot, Ticket
@@ -442,7 +443,7 @@ def test_edge_gone_is_relaunched_and_the_bot_keeps_going(env):
         return orig_attach(*a, **k)
     r.attach_fn = attach
     assert r.run(max_ticks=8) == 0                                  # max_consecutive_errors = 3: not stopped
-    assert launched and launched[0].endswith("open_edge.ps1")
+    assert launched and launched[0] == runner.browser_script(os.path.dirname(os.path.dirname(runner.__file__)))
     assert sum("Edge is closed" in a for a in alerts) == 1
 
 
@@ -468,3 +469,19 @@ def test_flat_window_uses_close_all_only_when_enabled(env):
     r.engine.tick()
     assert calls == ["FLATTEN file"] and not r.engine.pairs
     assert any("Closed 2 pair(s)" in o for o in out)
+
+
+def test_browser_script_per_platform():
+    assert runner.browser_script("/bot", "win32").endswith("open_edge.ps1")
+    assert runner.browser_script("/bot", "darwin").endswith("open_browser.sh")
+    assert runner.browser_script("/bot", "linux").endswith("open_browser.sh")
+
+
+def test_mac_alert_passes_the_message_as_an_argument(monkeypatch):
+    calls = []
+    monkeypatch.setattr(runner.sys, "platform", "darwin")
+    monkeypatch.setattr(runner.subprocess, "Popen", lambda cmd, **kw: calls.append(cmd))
+    runner.desktop_alert('ACTION NEEDED: "Account 1" claim')
+    assert calls and calls[0][0] == "osascript"
+    assert calls[0][-1] == 'ACTION NEEDED: "Account 1" claim'          # never spliced into the script
+    assert not any("ACTION" in part for part in calls[0][:-1])

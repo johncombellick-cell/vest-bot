@@ -1,6 +1,7 @@
 """Drives Vest (next.vestmarkets.com) in the bot's own Edge window.
 
-Edge is started by open_edge.ps1 with its own profile and remote debugging on 127.0.0.1:9222;
+The browser (Edge on Windows, Chrome or Edge on macOS) is started by open_edge.ps1 / open_browser.sh
+with its own profile and remote debugging on 127.0.0.1:9222;
 this module attaches with Playwright's connect_over_cdp and never closes the browser.
 
 Reading: positions, balances and prices come from the JSON the Vest page itself fetches
@@ -27,6 +28,9 @@ from typing import Any, Callable
 from .models import Account, Kind, Position, Side
 from .venue import AccountUnavailable, Fill, LegFailure, Snapshot, Ticket, WrongAccount
 
+# Select-all in a text box: Ctrl+A on Windows/Linux, Cmd+A on macOS (plain Control+A does not select
+# on a Mac, so typed digits would be appended to the old value). Needs Playwright >= 1.45.
+SELECT_ALL = "ControlOrMeta+a"
 BASE = "https://next.vestmarkets.com"
 SYMBOL = "NDX-USD-PERP"            # Nasdaq 100 in the API (unchanged by the 2026-12-05 rename)
 # The trade page's route. Vest renamed its markets on 2026-12-05 (~02:20 UTC): NQ-PERP became
@@ -621,7 +625,8 @@ class EdgeVenue:
         browser = pw.chromium.connect_over_cdp(cdp_url)
         pages = [p for c in browser.contexts for p in c.pages if p.url.startswith(BASE)]
         if not pages:
-            raise RuntimeError("No Vest tab in the bot's Edge window. Run open_edge.ps1 and log in.")
+            raise RuntimeError("No Vest tab in the bot's browser window. Run open_edge.ps1 (Windows) or "
+                               "./open_browser.sh (macOS) and log in.")
         v = cls(pages[0], **kw)
         v.goto_trade()
         return v
@@ -1011,7 +1016,7 @@ class EdgeVenue:
         assert re.fullmatch(r"[0-9.]*", value), value
         box = self.page.locator(SEL["size"])
         box.click(force=True)
-        box.press("Control+a")
+        box.press(SELECT_ALL)
         box.press("Backspace")
         if value:
             box.press_sequentially(value, delay=TYPE_DELAY_MS)
@@ -1020,7 +1025,7 @@ class EdgeVenue:
         txt = f"{value:.2f}"
         box = self.page.locator(selector)
         box.click(force=True)
-        box.press("Control+a")
+        box.press(SELECT_ALL)
         box.press("Backspace")
         box.press_sequentially(txt, delay=TYPE_DELAY_MS)
         got = box.input_value().replace(",", "")
@@ -1229,7 +1234,7 @@ class EdgeVenue:
         box = self.page.locator(SEL["sl_price"])
         if box.input_value():
             box.click(force=True)
-            box.press("Control+a")
+            box.press(SELECT_ALL)
             box.press("Backspace")
         if box.input_value():
             raise NotMapped(f"Stop Loss box would not clear: {box.input_value()!r}")
@@ -1707,7 +1712,7 @@ class EdgeVenue:
                 raise NotMapped(f"no Stop Loss box in the TP/SL editor on {label}")
             tp_before = tp_box.input_value() if tp_box.count() == 1 else None
             sl_box.focus()                     # no pointer click: a toast may cover the box
-            sl_box.press("Control+a")
+            sl_box.press(SELECT_ALL)
             sl_box.press("Backspace")
             sl_box.press_sequentially(f"{price:.2f}", delay=20)        # digits only, never Enter
             self.page.wait_for_timeout(300)
@@ -1777,7 +1782,7 @@ class EdgeVenue:
             pct = self.page.locator(SEL["claim_pct"])
             if pct.is_enabled():
                 pct.click()
-                pct.press("Control+a")
+                pct.press(SELECT_ALL)
                 pct.press("Backspace")
                 pct.press_sequentially("100", delay=30)       # digits only, never Enter
                 self.page.wait_for_timeout(500)
