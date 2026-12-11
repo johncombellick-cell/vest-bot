@@ -63,15 +63,33 @@ def add_args(ap: argparse.ArgumentParser) -> None:
 
 
 def desktop_alert(msg: str) -> None:
-    """Console bell + beep + a Windows toast (best effort, never raises)."""
+    """Console bell + a desktop notification (best effort, never raises): a toast and beep on
+    Windows, Notification Center with a sound on macOS."""
     print("\a", end="", flush=True)
+    if sys.platform == "darwin":
+        _mac_notify(msg)
+    elif os.name == "nt":
+        _windows_toast(msg)
+
+
+def _mac_notify(msg: str) -> None:
+    # The message goes in as an argument, never into the AppleScript source, so quotes in it are safe.
+    script = ['-e', 'on run argv',
+              '-e', 'display notification (item 1 of argv) with title "vestbot" sound name "Glass"',
+              '-e', 'end run']
+    try:
+        subprocess.Popen(["osascript", *script, msg[:250]],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
+
+
+def _windows_toast(msg: str) -> None:
     try:
         import winsound
         winsound.MessageBeep(winsound.MB_ICONEXCLAMATION)
     except Exception:
         pass
-    if os.name != "nt":
-        return
     ps = (
         "[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType=WindowsRuntime] > $null;"
         "$x=[Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02);"
@@ -88,6 +106,13 @@ def desktop_alert(msg: str) -> None:
                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except Exception:
         pass
+
+
+def browser_script(root: str, platform: str | None = None) -> str:
+    """The script that opens the bot's browser window: open_edge.ps1 on Windows, open_browser.sh
+    elsewhere (macOS: Chrome or Edge with their own profile)."""
+    platform = sys.platform if platform is None else platform
+    return os.path.join(root, "open_edge.ps1" if platform.startswith("win") else "open_browser.sh")
 
 
 def _loud(msg: str) -> str:
@@ -171,7 +196,7 @@ class Runner:
                 self.tg_backlog.append((time.strftime("%H:%M"), msg, urgent, sound))
                 del self.tg_backlog[:-50]
         if urgent and not sent:
-            self.alert(msg)             # Windows toast + beep when Telegram isn't set up or failed
+            self.alert(msg)             # desktop notification when Telegram isn't set up or failed
 
     def _back_online(self, offline_since: float | None) -> None:
         """A tick got through: end an internet outage (tell Adam how long it lasted) and send any
@@ -198,13 +223,14 @@ class Runner:
     RELAUNCH_EVERY_S = 120.0
 
     def relaunch_edge(self) -> None:
-        """Edge is gone (closed, crashed, Windows update): start it again with open_edge.ps1, at most
-        every two minutes; the next tick reattaches. Vest stays logged in through its profile."""
+        """The browser is gone (closed, crashed, OS update): start it again with open_edge.ps1
+        (Windows) or open_browser.sh (macOS), at most every two minutes; the next tick reattaches.
+        Vest stays logged in through its profile."""
         now = time.time()
         if now - getattr(self, "_relaunched_at", 0.0) < self.RELAUNCH_EVERY_S:
             return
         self._relaunched_at = now
-        script = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "open_edge.ps1")
+        script = browser_script(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         try:
             self.launch_edge(script)
             self.log("edge_relaunched", script=script)
@@ -215,7 +241,11 @@ class Runner:
     @staticmethod
     def launch_edge(script: str) -> None:
         import subprocess
-        subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script])
+        if script.endswith(".ps1"):
+            subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script])
+        else:
+            subprocess.Popen(["/bin/bash", script], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             start_new_session=True)
 
     def flush_telegram(self) -> None:
         """Send messages that failed earlier (no internet), oldest first; stop at the first failure."""
@@ -252,7 +282,7 @@ class Runner:
     def summary(self) -> str:
         snap = self.venue.snapshot()
         lines = [self.cfg_note, self.cal_note,
-                 f"alerts: {'Telegram' if self.tg.configured else 'Windows notifications (Telegram not set up)'}",
+                 f"alerts: {'Telegram' if self.tg.configured else 'desktop notifications (Telegram not set up)'}",
                  f"NQ mid {snap.price:,.2f}, market open {snap.market_open}"]
         free = 0
         # before the engine exists, the ledger says which accounts are in the bot's own open pairs
