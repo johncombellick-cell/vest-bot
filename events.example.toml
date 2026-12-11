@@ -1,0 +1,18 @@
+# Copy to events.toml and keep it current. Times are US Eastern.
+# The bot will not open new pairs unless covers_until is at least 7 days ahead,
+# so it can never trade into a release you forgot to list.
+
+covers_until = 2000-01-01         # set to the last date you have checked
+
+# One entry per release: jobs report, CPI, PPI, Fed decision.
+# Positions are closed 15 minutes before and nothing opens until 15 minutes after.
+# EXAMPLE ONLY: replace with real dates from the BLS and Federal Reserve calendars.
+[[release]]
+name = "EXAMPLE CPI"
+time = 2000-01-12T08:30:00
+
+# Holidays and early closes: flat from start to end.
+[[closure]]
+name = "EXAMPLE holiday"
+start = 2000-01-15T12:00:00
+end = 2000-01-17T18:00:00

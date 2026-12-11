@@ -1,0 +1,196 @@
+# Built 2026-12-02 from official BLS schedules
+# (bls.gov/schedule/news_release/cpi.htm, empsit.htm, ppi.htm, schedule/2027/home.htm)
+# and two agreeing FOMC calendars (2027 Fed dates tentative).
+# Holidays come from AI Trading Agent's market_calendar.json.
+# No Dec 2027 FOMC date is published yet, so coverage stops at 2027-11-30.
+# Times are US Eastern.
+
+covers_until = 2027-11-30
+
+[[release]]
+name = "Jobs report (Employment Situation)"
+time = 2026-12-04T08:30:00
+
+[[release]]
+name = "FOMC decision"
+time = 2026-12-09T14:00:00
+
+[[release]]
+name = "CPI"
+time = 2026-12-10T08:30:00
+
+[[release]]
+name = "PPI"
+time = 2026-12-15T08:30:00
+
+[[release]]
+name = "Jobs report (Employment Situation)"
+time = 2027-01-08T08:30:00
+
+[[release]]
+name = "CPI"
+time = 2027-01-13T08:30:00
+
+[[release]]
+name = "PPI"
+time = 2027-01-14T08:30:00
+
+[[release]]
+name = "FOMC decision"
+time = 2027-01-27T14:00:00
+
+[[release]]
+name = "Jobs report (Employment Situation)"
+time = 2027-02-05T08:30:00
+
+[[release]]
+name = "CPI"
+time = 2027-02-11T08:30:00
+
+[[release]]
+name = "PPI"
+time = 2027-02-12T08:30:00
+
+[[release]]
+name = "Jobs report (Employment Situation)"
+time = 2027-03-05T08:30:00
+
+[[release]]
+name = "CPI"
+time = 2027-03-10T08:30:00
+
+[[release]]
+name = "PPI"
+time = 2027-03-12T08:30:00
+
+[[release]]
+name = "FOMC decision"
+time = 2027-03-17T14:00:00
+
+[[release]]
+name = "Jobs report (Employment Situation)"
+time = 2027-04-02T08:30:00
+
+[[release]]
+name = "CPI"
+time = 2027-04-13T08:30:00
+
+[[release]]
+name = "PPI"
+time = 2027-04-14T08:30:00
+
+[[release]]
+name = "FOMC decision"
+time = 2027-04-28T14:00:00
+
+[[release]]
+name = "Jobs report (Employment Situation)"
+time = 2027-05-07T08:30:00
+
+[[release]]
+name = "CPI"
+time = 2027-05-12T08:30:00
+
+[[release]]
+name = "PPI"
+time = 2027-05-13T08:30:00
+
+[[release]]
+name = "Jobs report (Employment Situation)"
+time = 2027-06-04T08:30:00
+
+[[release]]
+name = "FOMC decision"
+time = 2027-06-09T14:00:00
+
+[[release]]
+name = "CPI"
+time = 2027-06-10T08:30:00
+
+[[release]]
+name = "PPI"
+time = 2027-06-11T08:30:00
+
+[[release]]
+name = "Jobs report (Employment Situation)"
+time = 2027-07-02T08:30:00
+
+[[release]]
+name = "CPI"
+time = 2027-07-14T08:30:00
+
+[[release]]
+name = "PPI"
+time = 2027-07-15T08:30:00
+
+[[release]]
+name = "FOMC decision"
+time = 2027-07-28T14:00:00
+
+[[release]]
+name = "Jobs report (Employment Situation)"
+time = 2027-08-06T08:30:00
+
+[[release]]
+name = "PPI"
+time = 2027-08-10T08:30:00
+
+[[release]]
+name = "CPI"
+time = 2027-08-11T08:30:00
+
+[[release]]
+name = "Jobs report (Employment Situation)"
+time = 2027-09-03T08:30:00
+
+[[release]]
+name = "PPI"
+time = 2027-09-10T08:30:00
+
+[[release]]
+name = "CPI"
+time = 2027-09-14T08:30:00
+
+[[release]]
+name = "FOMC decision"
+time = 2027-09-15T14:00:00
+
+[[release]]
+name = "Jobs report (Employment Situation)"
+time = 2027-10-08T08:30:00
+
+[[release]]
+name = "CPI"
+time = 2027-10-14T08:30:00
+
+[[release]]
+name = "PPI"
+time = 2027-10-15T08:30:00
+
+[[release]]
+name = "Jobs report (Employment Situation)"
+time = 2027-11-05T08:30:00
+
+[[release]]
+name = "CPI"
+time = 2027-11-10T08:30:00
+
+[[release]]
+name = "PPI"
+time = 2027-11-12T08:30:00
+
+[[release]]
+name = "FOMC decision"
+time = 2027-11-17T14:00:00
+
+[[release]]
+name = "Jobs report (Employment Situation)"
+time = 2027-12-03T08:30:00
+
+[[release]]
+name = "CPI"
+time = 2027-12-10T08:30:00
+
+[[release]]
+name = "PPI"
+time = 2027-12-15T08:30:00

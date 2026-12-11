@@ -1,0 +1,16 @@
+# Copy to config.toml and edit. Any setting left out uses the default in vestbot/config.py.
+# config.toml is personal: it is listed in .gitignore and should not be shared.
+
+leverage_k = 7.5                  # position = 7.5 x account size ($37,500 per leg on a $5K account)
+spacing_frac_of_stop = 0.25       # the "$75 rule": a quarter of the drawdown ($75 on $5K)
+max_open_first_leg_pairs = 6      # cap on evaluation pairs with both accounts still open
+
+# Vest account names the bot must never touch, e.g. ones you trade by hand: ["Account 12"]
+exclude_accounts = []
+
+# Optional NYSE holiday / early-close file (see market_calendar.example.json). Empty = events.toml only.
+market_calendar_path = ""
+
+db_path = "vestbot.sqlite"        # trade ledger; dry runs use vestbot-dryrun.sqlite
+events_path = "events.toml"
+control_dir = "."                 # create a file named STOP here to pause new pairs, FLATTEN to close everything

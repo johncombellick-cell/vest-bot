@@ -1,0 +1,3 @@
+playwright>=1.40     # drives the bot's Edge window over the Chrome DevTools protocol
+tzdata               # time-zone data for zoneinfo (needed on Windows)
+pytest>=8            # tests
